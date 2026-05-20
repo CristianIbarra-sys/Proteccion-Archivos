@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Protección Masiva</title>
+</head>
+<body>
+
+<h2>Protección de Archivos</h2>
+
+<label>Listado Excel:</label><br>
+<input type="file" id="lista"><br><br>
+
+<label>Archivos:</label><br>
+<input type="file" id="archivos" multiple><br><br>
+
+<button onclick="enviar()">Procesar</button>
+
+<p id="msg"></p>
+
+<script>
+async function enviar() {
+    const formData = new FormData();
+
+    formData.append("lista", document.getElementById("lista").files[0]);
+
+    const files = document.getElementById("archivos").files;
+    for (let f of files) {
+        formData.append("archivos", f);
+    }
+
+    const res = await fetch("/procesar", {
+        method: "POST",
+        body: formData
+    });
+
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "resultado.zip";
+    a.click();
+
+    document.getElementById("msg").innerText = "✅ Proceso completado";
+}
+</script>
+
+</body>
+</html>
